@@ -28,7 +28,8 @@ C = {"dqn": "#257de0", "ppo": "#f47230", "base": "#00b894", "alt1": "#f2a600",
      "alt2": "#ee7fac", "alt3": "#6a4ce2", "ink": "#191919", "muted": "#666666", "grid": "#e6e6e6"}
 
 plt.rcParams.update({
-    "figure.dpi": 110, "savefig.dpi": 160, "font.size": 10, "axes.titlesize": 11,
+    "figure.dpi": 110, "savefig.dpi": 170, "font.size": 12, "axes.titlesize": 12.5, "legend.fontsize": 10.5,
+    "xtick.labelsize": 10.5, "ytick.labelsize": 10.5, "axes.labelsize": 11.5,
     "axes.titleweight": "bold", "axes.titlelocation": "left", "axes.spines.top": False,
     "axes.spines.right": False, "axes.edgecolor": "#b3b3b3", "axes.labelcolor": C["muted"],
     "xtick.color": C["muted"], "ytick.color": C["muted"], "text.color": C["ink"],
@@ -103,7 +104,7 @@ def save(fig, name):
 
 # ---------------------------------------------------------------- figures
 def fig_learning_curves(base):
-    fig, axes = plt.subplots(1, 2, figsize=(11, 3.9))
+    fig, axes = plt.subplots(1, 2, figsize=(10.5, 4.0))
     for ax, col, title in zip(axes, ["profit", "fill_rate"],
                               ["Episode profit of the greedy policy", "Fill rate of the greedy policy"]):
         band(ax, "main", "dqn", col, C["dqn"], "DQN (5-step)")
@@ -116,13 +117,12 @@ def fig_learning_curves(base):
     axes[0].set_ylabel("profit per episode")
     axes[1].set_ylabel("sold / demanded")
     axes[0].legend(loc="lower right")
-    fig.suptitle("Learning curves on Serial-v0 (mean ± std over 5 seeds, 20 validation episodes)",
-                 x=0.01, ha="left", fontsize=10, color=C["muted"])
+    fig.tight_layout()
     save(fig, "learning_curves.png")
 
 
 def fig_exploration():
-    fig, axes = plt.subplots(2, 2, figsize=(11, 5.6), sharex=True)
+    fig, axes = plt.subplots(2, 2, figsize=(10.5, 6.0), sharex=True)
     band(axes[0, 0], "main", "dqn", "epsilon", C["dqn"], "DQN")
     axes[0, 0].set_title("DQN: exploration rate ε")
     axes[0, 0].set_ylabel("ε")
@@ -141,7 +141,7 @@ def fig_exploration():
 
 def fig_final_comparison(base, main):
     rows = [("Random", base.loc["Random"], None, C["muted"]),
-            ("Constant order (q=20)", base.loc["Constant (q=20)"], None, C["muted"]),
+            ("Constant order", base.loc["Constant (q=20)"], None, C["muted"]),
             ("Base-stock, newsvendor", base.loc["Base-stock (newsvendor levels)"], None, C["base"]),
             ("Base-stock, tuned", base.loc["Base-stock (tuned, MCDA objective)"], None, C["base"]),
             ("DQN (5-step)", main["dqn"].mean(), main["dqn"].std(), C["dqn"]),
@@ -149,23 +149,23 @@ def fig_final_comparison(base, main):
     panels = [("profit", "Profit per episode", "{:.0f}"), ("fill_rate", "Fill rate", "{:.3f}"),
               ("stockout_freq", "Share of periods with backlog", "{:.3f}"),
               ("avg_inventory", "Average on-hand inventory (units)", "{:.0f}")]
-    fig, axes = plt.subplots(1, 4, figsize=(14, 3.4), sharey=True)
+    fig, axes = plt.subplots(2, 2, figsize=(10.5, 6.0), sharey=True)
     y = np.arange(len(rows))[::-1]
-    for ax, (col, title, fmt) in zip(axes, panels):
+    for ax, (col, title, fmt) in zip(axes.ravel(), panels):
         vals = [r[1][col] for r in rows]
         errs = [0 if r[2] is None else r[2][col] for r in rows]
         ax.barh(y, vals, xerr=errs, color=[r[3] for r in rows], height=0.62,
                 error_kw={"ecolor": C["ink"], "lw": 1, "capsize": 2})
         span = max(vals) - min(min(vals), 0)
         for yi, v, e in zip(y, vals, errs):
-            ax.text(v + e + 0.02 * span, yi, fmt.format(v), va="center", fontsize=9)
-        ax.set_xlim(min(min(vals), 0), max(vals) + 0.22 * span)
+            ax.text(v + e + 0.02 * span, yi, fmt.format(v), va="center", fontsize=10.5)
+        ax.set_xlim(min(min(vals), 0), max(vals) + 0.2 * span)
         ax.set_title(title)
         ax.grid(axis="y", visible=False)
-    axes[0].set_yticks(y, [r[0] for r in rows])
-    axes[0].tick_params(axis="y", colors=C["ink"])
-    fig.suptitle("100 test episodes, identical demand for every method. RL: mean over 5 seeds, bars = std across seeds.",
-                 x=0.01, ha="left", fontsize=9.5, color=C["muted"])
+    for ax in axes[:, 0]:
+        ax.set_yticks(y, [r[0] for r in rows])
+        ax.tick_params(axis="y", colors=C["ink"])
+    fig.tight_layout()
     save(fig, "final_comparison.png")
 
 
@@ -173,9 +173,9 @@ def fig_reward_design():
     data = {(a, r): seed_means(e, a) for a in ("dqn", "ppo")
             for r, e in (("MCDA", "main"), ("profit", "reward_profit"))}
     panels = [("profit", "Profit per episode", True), ("fill_rate", "Fill rate", True),
-              ("stockout_freq", "Share of periods with backlog", False),
-              ("avg_inventory", "Average inventory (units)", False)]
-    fig, axes = plt.subplots(1, 4, figsize=(14, 3.5))
+              ("stockout_freq", "Periods with backlog", False),
+              ("avg_inventory", "Average inventory", False)]
+    fig, axes = plt.subplots(1, 4, figsize=(12.5, 3.7))
     labels = [f"{a.upper()}\n{r}" for (a, r) in data]
     x = np.arange(len(data))
     for ax, (col, title, truncate) in zip(axes, panels):
@@ -185,8 +185,8 @@ def fig_reward_design():
         for xi, (key, v, lo_e, e) in enumerate(zip(data, vals, lower, errs)):
             ax.bar(xi, v, yerr=[[lo_e], [e]], color=C[key[0]], alpha=1.0 if key[1] == "MCDA" else 0.45,
                    width=0.62, error_kw={"ecolor": C["ink"], "lw": 1, "capsize": 2})
-            ax.text(xi, v + e, f"{v:.3f}" if v < 5 else f"{v:.0f}", ha="center", va="bottom", fontsize=9)
-        ax.set_xticks(x, labels, fontsize=8.5)
+            ax.text(xi, v + e, f"{v:.3f}" if v < 5 else f"{v:.0f}", ha="center", va="bottom", fontsize=10)
+        ax.set_xticks(x, labels, fontsize=10)
         ax.tick_params(axis="x", colors=C["ink"])
         ax.set_title(title)
         ax.grid(axis="x", visible=False)
@@ -195,64 +195,64 @@ def fig_reward_design():
             ax.set_ylim((vals - lower).min() - 0.6 * span, (vals + errs).max() + 0.25 * span)
         else:
             ax.set_ylim(0, (vals + errs).max() * 1.15)
-    fig.suptitle("Solid: MCDA-weighted reward (ours). Light: plain profit reward. 5 seeds each, bars = std across seeds. "
-                 "The y-axes of the first two panels do not start at zero.",
-                 x=0.01, ha="left", fontsize=9.5, color=C["muted"])
+    fig.tight_layout()
     save(fig, "reward_design.png")
 
 
 def fig_dqn_targets():
     variants = [("dqn_1step", "dqn", "DQN, 1-step", C["alt1"]), ("ddqn_1step", "ddqn", "Double DQN, 1-step", C["alt2"]),
                 ("main", "dqn", "DQN, 5-step (ours)", C["dqn"]), ("ddqn_nstep", "ddqn", "Double DQN, 5-step", C["alt3"])]
-    fig, axes = plt.subplots(1, 3, figsize=(14, 3.8))
+    fig, axes = plt.subplots(1, 3, figsize=(12, 3.9))
     for exp, algo, lab, col in variants:
         band(axes[0], exp, algo, "profit", col, lab)
         band(axes[1], exp, algo, "q_start", col, lab)
         band(axes[2], exp, algo, "disc_return", col, lab)
     axes[0].set_title("Greedy profit")
     axes[0].set_ylabel("profit per episode")
-    axes[1].set_title("Predicted value  max Q(s₀, a)")
-    axes[2].set_title("Realized discounted return from s₀")
+    axes[1].set_title("Predicted value of start state")
+    axes[2].set_title("Realized discounted return")
     lo = min(axes[1].get_ylim()[0], axes[2].get_ylim()[0])
     hi = max(axes[1].get_ylim()[1], axes[2].get_ylim()[1])
     for ax in axes[1:]:
         ax.set_ylim(lo, hi)
-        ax.set_ylabel("shaped reward units")
+        ax.set_ylabel("reward units")
     for ax in axes:
         ax.set_xlabel("training steps (thousands)")
-    axes[0].legend(loc="lower right", fontsize=8.5)
+    axes[0].legend(loc="lower right", fontsize=9.5, borderaxespad=0.2)
+    fig.tight_layout()
     save(fig, "dqn_targets.png")
 
 
 def fig_exploration_ablation():
-    fig, axes = plt.subplots(1, 3, figsize=(14, 3.8))
-    for exp, lab, col in [("eps_fast", "ε decays over 5% of training", C["alt1"]),
-                          ("main", "ε decays over 30% (ours)", C["dqn"]),
-                          ("eps_slow", "ε decays over 70%", C["alt3"])]:
+    fig, axes = plt.subplots(1, 3, figsize=(12.5, 4.2))
+    for exp, lab, col in [("eps_fast", "ε decay over 5%", C["alt1"]),
+                          ("main", "ε decay over 30% (ours)", C["dqn"]),
+                          ("eps_slow", "ε decay over 70%", C["alt3"])]:
         band(axes[0], exp, "dqn", "profit", col, lab)
     axes[0].set_title("DQN: ε schedule")
     for exp, lab, col in [("ppo_entropy", "entropy bonus 0.01", C["alt3"]),
-                          ("ppo_narrow", "initial std 4.5 units", C["alt1"]),
-                          ("main", "initial std 20 units, no entropy bonus (ours)", C["ppo"])]:
+                          ("ppo_narrow", "initial std 4.5", C["alt1"]),
+                          ("main", "initial std 20 (ours)", C["ppo"])]:
         band(axes[1], exp, "ppo", "profit", col, lab)
     axes[1].set_title("PPO: policy noise")
-    axes[1].text(0.03, 0.95, "zoomed y-axis", transform=axes[1].transAxes, fontsize=8.5, color=C["muted"], va="top")
-    for exp, lab, col in [("levels3", "3 levels per link (27 actions)", C["alt1"]),
-                          ("main", "5 levels per link (125 actions, ours)", C["dqn"])]:
+    axes[1].text(0.03, 0.95, "zoomed y-axis", transform=axes[1].transAxes, fontsize=10, color=C["muted"], va="top")
+    for exp, lab, col in [("levels3", "3 levels (27 actions)", C["alt1"]),
+                          ("main", "5 levels (125 actions, ours)", C["dqn"])]:
         band(axes[2], exp, "dqn", "profit", col, lab)
     axes[2].set_title("DQN: action grid")
     axes[0].set_ylabel("profit per episode")
     axes[2].set_ylim(axes[0].get_ylim())
     for ax in axes:
         ax.set_xlabel("training steps (thousands)")
-        ax.legend(loc="lower right", fontsize=8.5)
+        ax.legend(loc="lower right", fontsize=9.5, borderaxespad=0.2)
+    fig.tight_layout()
     save(fig, "ablations.png")
 
 
 def fig_mcda():
     with open(WEIGHTS_FILE) as f:
         w = yaml.safe_load(f)
-    fig, ax = plt.subplots(figsize=(6.4, 3.3))
+    fig, ax = plt.subplots(figsize=(7.2, 3.8))
     x = np.arange(len(CRITERIA))
     for i, (key, lab, col) in enumerate([("entropy", "Entropy (objective)", C["alt1"]),
                                          ("ahp", "AHP (subjective)", C["alt3"]),
@@ -260,7 +260,7 @@ def fig_mcda():
         vals = [w[key][c] for c in CRITERIA]
         ax.bar(x + (i - 1) * 0.27, vals, width=0.25, color=col, label=lab)
         for xi, v in zip(x, vals):
-            ax.text(xi + (i - 1) * 0.27, v + 0.01, f"{v:.2f}", ha="center", fontsize=8)
+            ax.text(xi + (i - 1) * 0.27, v + 0.01, f"{v:.2f}", ha="center", fontsize=9)
     ax.set_xticks(x, [c.capitalize() for c in CRITERIA])
     ax.tick_params(axis="x", colors=C["ink"])
     ax.set_ylabel("weight")
@@ -283,7 +283,7 @@ def fig_traces():
         model, cfg = load_model(RUNS / "main" / f"{algo}_s0" / "model_final.zip")
         traces[lab] = (rollout(env_for(cfg), sb3_act(model), TEST_SEED0, record=True), C[algo])
 
-    fig, axes = plt.subplots(2, 3, figsize=(14, 6), sharex=True)
+    fig, axes = plt.subplots(2, 3, figsize=(12, 6.2), sharex=True)
     t = np.arange(31)
     for lab, (res, col) in traces.items():
         tr = res["trace"]
@@ -295,9 +295,8 @@ def fig_traces():
         axes[1, 2].step(t[:-1], tr["R"][:, 2], color=col, where="post")
     axes[1, 0].step(t[:-1], next(iter(traces.values()))[0]["trace"]["D"], color=C["muted"], lw=1, ls=":",
                     where="post", label="customer demand")
-    titles = [["Retailer on-hand inventory", "Distributor on-hand inventory", "Factory on-hand inventory"],
-              ["Retailer orders (from distributor)", "Distributor orders (from factory)",
-               "Factory orders (raw material)"]]
+    titles = [["Retailer: stock on hand", "Distributor: stock on hand", "Factory: stock on hand"],
+              ["Retailer: orders", "Distributor: orders", "Factory: raw material orders"]]
     for i in range(2):
         for j in range(3):
             axes[i, j].set_title(titles[i][j])
@@ -305,7 +304,8 @@ def fig_traces():
         ax.set_xlabel("period")
     axes[0, 0].set_ylabel("units")
     axes[1, 0].set_ylabel("units per period")
-    fig.legend(loc="upper center", ncols=4, bbox_to_anchor=(0.5, 1.02), fontsize=9.5)
+    fig.tight_layout(rect=(0, 0, 1, 0.9))
+    fig.legend(loc="upper center", ncols=2, bbox_to_anchor=(0.5, 1.0), fontsize=10.5)
     save(fig, "episode_traces.png")
 
 
@@ -313,7 +313,7 @@ def fig_network():
     """Schematic of Serial-v0 (parameters from the environment's topology file)."""
     from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
 
-    fig, ax = plt.subplots(figsize=(12.4, 3.0))
+    fig, ax = plt.subplots(figsize=(11.6, 2.9))
     ax.set_axis_off()
     ax.set_xlim(0, 12.4)
     ax.set_ylim(0.55, 3.0)
@@ -322,14 +322,14 @@ def fig_network():
               ("Customers", "demand ~ Poisson(20)\nbacklog cost 0.10")]
     xs = [0.95, 3.55, 6.15, 8.75, 11.35]
     for (name, sub), x in zip(stages, xs):
-        ax.add_patch(FancyBboxPatch((x - 0.72, 1.45), 1.44, 0.62, boxstyle="round,pad=0.02,rounding_size=0.08",
+        ax.add_patch(FancyBboxPatch((x - 0.8, 1.45), 1.6, 0.62, boxstyle="round,pad=0.02,rounding_size=0.08",
                                     fc="#f5f5f5", ec="#b3b3b3", lw=1))
         ax.text(x, 1.76, name, ha="center", va="center", fontsize=10.5, fontweight="bold")
         ax.text(x, 1.32, sub, ha="center", va="top", fontsize=8.5, color=C["muted"], linespacing=1.35)
     links = [("order 3", "price 0.5\nlead time 0", True), ("order 2", "price 1.0\nlead time 4", True),
              ("order 1", "price 1.5\nlead time 4", True), ("sales", "price 2.0", False)]
     for i, (top, bottom, controlled) in enumerate(links):
-        x0, x1 = xs[i] + 0.76, xs[i + 1] - 0.76
+        x0, x1 = xs[i] + 0.86, xs[i + 1] - 0.86
         col = C["dqn"] if controlled else C["muted"]
         ax.add_patch(FancyArrowPatch((x0, 1.76), (x1, 1.76), arrowstyle="-|>", mutation_scale=14, color=col, lw=2))
         ax.text((x0 + x1) / 2, 2.36, top, ha="center", va="bottom", fontsize=9.5, color=C["ink"],
@@ -426,6 +426,20 @@ def table_components(base, main) -> str:
                             for n, r in rows)
 
 
+def sync_site():
+    """Copy the figures, videos and the PDF report into docs/ (the GitHub Pages site)."""
+    docs = ROOT / "docs"
+    if not docs.exists():
+        return
+    for sub, pattern in (("figures", "*.png"), ("videos", "*.mp4"), ("videos", "*.jpg")):
+        (docs / sub).mkdir(exist_ok=True)
+        for f in (ROOT / sub).glob(pattern):
+            shutil.copy(f, docs / sub / f.name)
+    pdf = ROOT / "report" / "main.pdf"
+    if pdf.exists():
+        shutil.copy(pdf, docs / "report.pdf")
+
+
 def inject(readme: str, name: str, table: str) -> str:
     pat = re.compile(rf"(<!-- TABLE:{name} -->).*?(<!-- /TABLE:{name} -->)", re.S)
     return pat.sub(lambda m: f"{m.group(1)}\n{table}\n{m.group(2)}", readme)
@@ -457,6 +471,7 @@ def main():
     (ROOT / "report" / "figures").mkdir(parents=True, exist_ok=True)
     for png in FIG.glob("*.png"):   # the report folder is self-contained (e.g. for Overleaf)
         shutil.copy(png, ROOT / "report" / "figures" / png.name)
+    sync_site()
 
     readme = ROOT / "README.md"
     if readme.exists():

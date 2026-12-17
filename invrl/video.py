@@ -5,7 +5,8 @@ the bars show on-hand inventory (solid), stock in transit to the node (light) an
 customer backlog (red); the line below is the cumulative profit.
 
 Run:  python -m invrl.video
-Output: videos/<algo>_<stage>.mp4, videos/<algo>_stages.mp4 and videos/<algo>_stages.gif
+Output: videos/<algo>_<stage>.mp4, videos/<algo>_stages.mp4, videos/<algo>_stages.gif and a
+poster image (.jpg) per video
 """
 from __future__ import annotations
 
@@ -51,7 +52,7 @@ def draw(ax_inv, ax_profit, res, k: int, title: str, color: str):
     ax_inv.bar([3], [min(backlog, INV_MAX)], width=0.6, color="#ec4647", label="backlog")
     for xi, (h, tq, q) in enumerate(zip(on_hand, transit, orders)):
         ax_inv.text(xi, min(h + tq, INV_MAX) + 8, f"{h:.0f} + {tq:.0f}", ha="center", fontsize=10, color=C["ink"])
-        ax_inv.text(xi, -62, f"ordered {q:.0f}", ha="center", fontsize=8.5, color=C["muted"])
+        ax_inv.text(xi, -76, f"ordered {q:.0f}", ha="center", fontsize=9, color=C["muted"])
     ax_inv.text(3, min(backlog, INV_MAX) + 8, f"{backlog:.0f}", ha="center", fontsize=10, color=C["ink"])
     ax_inv.set_xticks(range(4), NODES + ["Unmet\ndemand"])
     ax_inv.tick_params(axis="x", colors=C["ink"], length=0)
@@ -79,7 +80,7 @@ def render(results, titles, color, out_mp4, fps: int = 2, hold: int = 4):
     n = len(results)
     fig, axes = plt.subplots(2, n, figsize=(4.6 * n, 5.4), squeeze=False,
                              gridspec_kw={"height_ratios": [2.1, 1], "hspace": 0.5})
-    fig.subplots_adjust(left=0.09 if n > 1 else 0.14, right=0.98, top=0.9, bottom=0.1)
+    fig.subplots_adjust(left=0.07 if n > 1 else 0.18, right=0.98, top=0.9, bottom=0.11)
     T = len(results[0]["trace"]["D"])
     writer = FFMpegWriter(fps=fps, codec="libx264", extra_args=["-pix_fmt", "yuv420p", "-crf", "20"])
     with writer.saving(fig, str(out_mp4), dpi=110):
@@ -109,7 +110,8 @@ def main():
         run_dir = ROOT / "results" / "runs" / "main" / f"{algo}_s0"
         results, titles = [], []
         for stage, pct in stages:
-            res = get_trace(run_dir, f"snapshot_{pct:03d}.zip")
+            # the last stage is the final model, i.e. the one evaluated in the result tables
+            res = get_trace(run_dir, "model_final.zip" if pct == 100 else f"snapshot_{pct:03d}.zip")
             title = f"{name}, {stage} ({pct}% of training)"
             render([res], [title], C[algo], VID / f"{algo}_{stage}.mp4")
             results.append(res)
@@ -117,6 +119,9 @@ def main():
             print(f"{algo} {stage}: profit {res['profit']:.0f}, fill rate {res['fill_rate']:.3f}")
         render(results, titles, C[algo], VID / f"{algo}_stages.mp4")
         to_gif(VID / f"{algo}_stages.mp4", VID / f"{algo}_stages.gif")
+    for mp4 in VID.glob("*.mp4"):   # poster images (last frame) for the project website
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-sseof", "-0.6", "-i", str(mp4), "-frames:v", "1",
+                        "-q:v", "4", str(mp4.with_suffix(".jpg"))], check=True)
 
 
 if __name__ == "__main__":

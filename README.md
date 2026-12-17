@@ -1,6 +1,8 @@
 # Learning to Replenish a Serial Supply Chain: DQN vs PPO on `gym-invmgmt`
 
-CMP4501 Introduction to Artificial Intelligence and Expert Systems, Fall 2026, course project. Environment: `GymInvMgmt/Serial-v0` from [gym-invmgmt](https://github.com/r2barati/gym-invmgmt) (v0.2.1). The same work as a PDF report: [`report/main.pdf`](report/main.pdf).
+> **Quick links:** [Report (PDF)](report/main.pdf) | [Project website](https://yigitdagidir.github.io/cmp4501-inventory-rl/) | [Videos](#7-videos) | [Results](#6-results) | [How to run](#8-how-to-run)
+
+CMP4501 Introduction to Artificial Intelligence and Expert Systems, Fall 2026, course project of **Group 11**: Mete Güney, Efe Baskın, Yiğit Dağıdır. Environment: `GymInvMgmt/Serial-v0` from [gym-invmgmt](https://github.com/r2barati/gym-invmgmt) (v0.2.1).
 
 An agent decides, every period, how much each stage of a four-stage supply chain orders from the stage above it. We train a value-based agent (DQN with n-step returns) and a policy-gradient agent (PPO), shape the reward with weights derived from a multi-criteria decision analysis (entropy + AHP), and compare both agents with classical inventory policies.
 
@@ -8,7 +10,7 @@ An agent decides, every period, how much each stage of a four-stage supply chain
 
 ![PPO at three stages of training](videos/ppo_stages.gif)
 
-*PPO replaying the same 30-period episode after 5%, 35% and 100% of training. More clips in [section 7](#7-videos).*
+*PPO replaying the same 30-period episode after 5%, 35% and 100% of training. More clips, with a video player, in [section 7](#7-videos).*
 
 ## Contents
 
@@ -285,6 +287,8 @@ There is no fixed ordering cost in this environment, so an $(s, S)$ policy reduc
 
 ![Reward design](figures/reward_design.png)
 
+*Solid bars: MCDA-weighted reward (ours). Light bars: plain profit reward. Mean and std across 5 seeds; the y-axes of the first two panels do not start at zero.*
+
 <!-- TABLE:components -->
 | Method | Revenue | Procurement | Holding | Backlog penalty | Profit |
 |---|---|---|---|---|---|
@@ -382,21 +386,59 @@ One test episode, replayed with the final agents of seed 0.
 
 ## 7. Videos
 
-Each clip replays the same test episode (same demand) with the agent as it was after 5%, 35% and 100% of training (seed 0). Solid bars are stock on hand, light bars stock in transit to that stage, the red bar is unmet customer demand, and the line is the cumulative profit.
+Each clip replays the same test episode (same demand) with the agent as it was after 5%, 35% and 100% of training (seed 0; the 100% clip is the final model that is evaluated in section 6). Solid bars are stock on hand, light bars stock in transit to that stage, the red bar is unmet customer demand, and the line is the cumulative profit. The label above each bar reads "on hand + in transit", and the small text below each stage is the order it placed in the previous period.
 
-**PPO**
+### PPO
 
-![PPO stages](videos/ppo_stages.gif)
+<table>
+<tr><th width="50%">GIF (plays automatically)</th><th width="50%">Video (player, can go full screen)</th></tr>
+<tr>
+<td><img src="videos/ppo_stages.gif" alt="PPO after 5%, 35% and 100% of training"></td>
+<td><video src="https://github.com/user-attachments/assets/f640eec8-219a-4adf-aa7c-44d3b7007004" controls muted></video></td>
+</tr>
+</table>
 
-**DQN**
+<table>
+<tr><th width="33%">After 5% of training</th><th width="33%">After 35% of training</th><th width="33%">After 100% of training</th></tr>
+<tr>
+<td><video src="https://github.com/user-attachments/assets/297773e2-24c2-4823-ad91-d716963ff32e" controls muted></video></td>
+<td><video src="https://github.com/user-attachments/assets/7e56d2a9-3c8a-4b43-8338-878f3def1d82" controls muted></video></td>
+<td><video src="https://github.com/user-attachments/assets/2e57355c-7b74-4f5b-871e-a2cf7c562576" controls muted></video></td>
+</tr>
+<tr>
+<td>Profit 789. The untrained policy orders the mean demand on every link: every customer is served, but too much is bought.</td>
+<td>Profit 919. The agent has learned to stop buying raw material in the second half.</td>
+<td>Profit 942. Factory and distributor run empty just as the horizon ends.</td>
+</tr>
+</table>
 
-![DQN stages](videos/dqn_stages.gif)
+### DQN
 
-The label above each bar reads "on hand + in transit", and the small text below each stage is the order it placed in the previous period.
+<table>
+<tr><th width="50%">GIF (plays automatically)</th><th width="50%">Video (player, can go full screen)</th></tr>
+<tr>
+<td><img src="videos/dqn_stages.gif" alt="DQN after 5%, 35% and 100% of training"></td>
+<td><video src="https://github.com/user-attachments/assets/823448e7-a33a-4df8-bfa2-5e3ffa5ad38b" controls muted></video></td>
+</tr>
+</table>
 
-On this episode DQN earns −113 after 5% of training (it orders far too little, demand piles up as backlog and the fill rate is 0.49), 789 after 35% (all demand served, but it over-orders) and 895 at the end. PPO earns 789, 919 and 940. PPO's early clip already looks reasonable because its untrained policy orders the mean demand; what it learns afterwards shows in the upstream stages, which it runs empty towards the end of the horizon.
+<table>
+<tr><th width="33%">After 5% of training</th><th width="33%">After 35% of training</th><th width="33%">After 100% of training</th></tr>
+<tr>
+<td><video src="https://github.com/user-attachments/assets/4e02ee9b-c2db-4d52-a097-c68f2aab82e9" controls muted></video></td>
+<td><video src="https://github.com/user-attachments/assets/fcce02f1-ae1c-4762-82d1-04ff2b9b71bb" controls muted></video></td>
+<td><video src="https://github.com/user-attachments/assets/a536d7a6-2632-4901-9c9c-a2ef22a4e279" controls muted></video></td>
+</tr>
+<tr>
+<td>Profit −113. The agent orders far too little, demand piles up as backlog and the fill rate is 0.49.</td>
+<td>Profit 789. All demand is served, but the agent still orders more than it needs.</td>
+<td>Profit 910. Orders stop in time; more stock is left at the retailer than with PPO.</td>
+</tr>
+</table>
 
-MP4 versions: [`videos/`](videos) contains one file per stage (`dqn_early.mp4`, `dqn_middle.mp4`, `dqn_final.mp4`, `ppo_early.mp4`, `ppo_middle.mp4`, `ppo_final.mp4`) and the side-by-side versions (`dqn_stages.mp4`, `ppo_stages.mp4`).
+PPO's early clip already looks reasonable because its untrained policy orders the mean demand; what it learns afterwards shows in the upstream stages, which it runs empty towards the end of the horizon.
+
+The same clips are on the [project website](https://yigitdagidir.github.io/cmp4501-inventory-rl/#videos) and as files in [`videos/`](videos) (`<agent>_early.mp4`, `<agent>_middle.mp4`, `<agent>_final.mp4`, `<agent>_stages.mp4`, `<agent>_stages.gif`).
 
 ## 8. How to run
 
@@ -405,8 +447,8 @@ Tested with Python 3.13 on Linux, CPU only (no GPU needed). One training run tak
 ### Install
 
 ```bash
-git clone <this repository>
-cd <repository folder>
+git clone https://github.com/yigitdagidir/cmp4501-inventory-rl.git
+cd cmp4501-inventory-rl
 python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
@@ -435,8 +477,8 @@ python -m pytest -q tests            # sanity checks (reward decomposition, spac
 python -m invrl.mcda                 # entropy + AHP weights -> configs/reward_weights.yaml
 python -m invrl.run_baselines        # heuristics, incl. base-stock grid search (~2 min)
 python -m invrl.run_experiments      # all 60 training runs (1 to 1.5 hours with 2 workers)
-python -m invrl.video                # videos/*.mp4 and *.gif
-python -m invrl.report               # figures/*.png and the tables in this README
+python -m invrl.video                # videos/*.mp4, *.gif and poster images
+python -m invrl.report               # figures/*.png, the tables in this README, and the copies in report/ and docs/
 ```
 
 `run_experiments` skips runs that are already finished, so it can be interrupted and restarted. Use `--only main` to run just the main comparison and `--workers N` to change the parallelism.
@@ -461,6 +503,7 @@ configs/              AHP matrix and the resulting reward weights
 results/              per-run curves, test results and models; aggregated tables
 figures/  videos/     everything shown in this README
 report/               the same work as a PDF report (LaTeX source, course template)
+docs/                 the project website (GitHub Pages)
 tests/                sanity checks
 ```
 

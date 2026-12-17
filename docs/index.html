@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learning to replenish a serial supply chain: DQN vs PPO</title>
+<meta name="description" content="CMP4501 course project, Group 11. DQN and PPO agents learn to order stock in a four-stage supply chain (gym-invmgmt Serial-v0). Videos, results and report.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --floor: #f3f5f7;
+    --paper: #ffffff;
+    --ink: #16212b;
+    --steel: #5a6875;
+    --rule: #d3dae0;
+    --dqn: #257de0;
+    --ppo: #f47230;
+    --base: #00b894;
+    --plain: #7b8791;
+    --backlog: #ec4647;
+    --link: #1b62b8;
+    --wrap: 1120px;
+    --measure: 66ch;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--floor);
+    color: var(--ink);
+    font-family: "Archivo", "Helvetica Neue", Arial, sans-serif;
+    font-size: 17px;
+    line-height: 1.55;
+    font-variant-numeric: tabular-nums;
+  }
+  a { color: var(--link); text-underline-offset: 3px; }
+  a:hover { text-decoration-thickness: 2px; }
+  :focus-visible { outline: 3px solid var(--dqn); outline-offset: 3px; border-radius: 2px; }
+  img, video { max-width: 100%; height: auto; display: block; }
+  .wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 24px; }
+  p { max-width: var(--measure); margin: 0 0 1em; }
+
+  h1, h2, h3 { font-stretch: 78%; font-weight: 760; line-height: 1.08; letter-spacing: -0.01em; margin: 0; }
+  h1 { font-size: clamp(2.3rem, 6.2vw, 4.4rem); max-width: 15ch; }
+  h2 { font-size: clamp(1.7rem, 3.6vw, 2.5rem); margin-bottom: 0.5em; }
+  h3 { font-size: 1.3rem; margin-bottom: 0.35em; }
+
+  /* ---------- masthead ---------- */
+  header.mast { padding: 40px 0 0; }
+  .course { color: var(--steel); font-size: 0.95rem; margin-bottom: 28px; }
+  .standfirst { font-size: 1.28rem; line-height: 1.4; max-width: 34ch; margin: 22px 0 0; color: var(--ink); }
+  .team { margin: 22px 0 0; color: var(--steel); }
+  .team strong { color: var(--ink); font-weight: 600; }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 26px 0 0; padding: 0; list-style: none; }
+  .actions a {
+    display: inline-block; padding: 11px 18px; border: 2px solid var(--ink); color: var(--ink);
+    text-decoration: none; font-weight: 650; font-stretch: 88%; background: var(--paper);
+  }
+  .actions a.primary { background: var(--ink); color: #fff; }
+  .actions a:hover { background: var(--dqn); border-color: var(--dqn); color: #fff; }
+
+  /* ---------- the chain: five stages on one rail ---------- */
+  .chain { margin: 46px 0 0; padding: 26px 0 30px; border-top: 2px solid var(--ink); border-bottom: 1px solid var(--rule); }
+  .chain ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); position: relative; }
+  .chain ol::before { content: ""; position: absolute; left: 7px; right: 7px; top: 6px; height: 3px; background: var(--rule); }
+  .chain li { position: relative; padding: 26px 14px 0 0; }
+  .chain li::before {
+    content: ""; position: absolute; left: 0; top: 0; width: 15px; height: 15px; background: var(--ink);
+  }
+  .chain li.ordered::after {
+    content: ""; position: absolute; left: 15px; right: 0; top: 6px; height: 3px; background: var(--dqn);
+  }
+  .chain .stage { font-stretch: 78%; font-weight: 760; font-size: 1.18rem; display: block; }
+  .chain .facts { color: var(--steel); font-size: 0.9rem; line-height: 1.4; display: block; margin-top: 2px; }
+  .chain .link { color: var(--link); font-size: 0.9rem; font-weight: 600; display: block; margin-top: 8px; }
+  .chain-note { color: var(--steel); font-size: 0.95rem; margin: 18px 0 0; max-width: 80ch; }
+  .chain-note b { color: var(--link); font-weight: 600; }
+
+  section { padding: 64px 0 0; }
+  section > .wrap > p.lead { font-size: 1.1rem; }
+
+  /* ---------- videos ---------- */
+  .switch { display: inline-flex; border: 2px solid var(--ink); margin: 6px 0 18px; }
+  .switch button {
+    font: inherit; font-weight: 650; font-stretch: 88%; padding: 9px 20px; border: 0; background: var(--paper);
+    color: var(--ink); cursor: pointer;
+  }
+  .switch button + button { border-left: 2px solid var(--ink); }
+  .switch button[aria-pressed="true"][data-algo="ppo"] { background: var(--ppo); color: #fff; }
+  .switch button[aria-pressed="true"][data-algo="dqn"] { background: var(--dqn); color: #fff; }
+  .screen { background: var(--paper); border: 1px solid var(--rule); padding: 10px; }
+  .screen video { width: 100%; height: auto; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 14px 0 0; padding: 0; list-style: none; color: var(--steel); font-size: 0.95rem; }
+  .legend i { display: inline-block; width: 14px; height: 14px; margin-right: 7px; vertical-align: -2px; background: currentColor; }
+  .legend .onhand { color: var(--ppo); } .legend .transit { color: #fbd0ba; } .legend .backlog { color: var(--backlog); }
+  .legend span { color: var(--steel); }
+  [data-algo-view="dqn"] .legend .onhand { color: var(--dqn); } [data-algo-view="dqn"] .legend .transit { color: #b9d6f6; }
+  .clips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin: 30px 0 0; }
+  .clips figure { margin: 0; background: var(--paper); border: 1px solid var(--rule); padding: 8px 8px 12px; }
+  .clips figcaption { padding: 10px 6px 0; font-size: 0.95rem; color: var(--steel); }
+  .clips figcaption strong { display: block; color: var(--ink); font-stretch: 85%; font-weight: 700; font-size: 1.05rem; }
+
+  /* ---------- results ---------- */
+  .results { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 44px; align-items: start; margin-top: 10px; }
+  .bars { margin: 0; padding: 0; list-style: none; }
+  .bars li { display: grid; grid-template-columns: 11.5em 1fr; gap: 12px; align-items: center; padding: 7px 0; }
+  .bars .name { font-weight: 600; font-stretch: 90%; }
+  .bars .track { position: relative; height: 26px; }
+  .bars .fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--plain); }
+  .bars .val { position: absolute; top: 50%; transform: translateY(-50%); padding-left: 8px; font-weight: 650; white-space: nowrap; }
+  .bars .val small { font-weight: 400; color: var(--steel); font-size: 0.85em; }
+  .bars li.dqn .fill { background: var(--dqn); } .bars li.ppo .fill { background: var(--ppo); } .bars li.base .fill { background: var(--base); }
+  .bars li:hover .name { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  .axis-note { color: var(--steel); font-size: 0.9rem; margin: 10px 0 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.95rem; background: var(--paper); }
+  caption { text-align: left; color: var(--steel); font-size: 0.9rem; padding: 0 0 8px; }
+  th, td { padding: 9px 10px; text-align: right; border-bottom: 1px solid var(--rule); }
+  th:first-child, td:first-child { text-align: left; white-space: nowrap; }
+  thead th { border-bottom: 2px solid var(--ink); font-weight: 650; font-stretch: 88%; vertical-align: bottom; }
+  tbody tr.dqn td:first-child { box-shadow: inset 4px 0 0 var(--dqn); } tbody tr.ppo td:first-child { box-shadow: inset 4px 0 0 var(--ppo); }
+  tbody tr.base td:first-child { box-shadow: inset 4px 0 0 var(--base); } tbody tr.plain td:first-child { box-shadow: inset 4px 0 0 var(--plain); }
+  .plot { background: var(--paper); border: 1px solid var(--rule); padding: 14px; margin: 34px 0 0; }
+  .plot figcaption, figure.finding figcaption { color: var(--steel); font-size: 0.95rem; padding-top: 10px; max-width: 90ch; }
+  figure { margin: 0; }
+
+  /* ---------- findings ---------- */
+  .finding-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 34px 0; border-top: 1px solid var(--rule); }
+  .finding-row > div { columns: 2 22em; column-gap: 44px; }
+  .finding-row h3 { column-span: all; margin-bottom: 0.6em; }
+  .finding-row:first-of-type { border-top: 2px solid var(--ink); margin-top: 18px; }
+  .finding-row p { max-width: none; break-inside: avoid; }
+  figure.finding { background: var(--paper); border: 1px solid var(--rule); padding: 12px; }
+
+  /* ---------- method ---------- */
+  dl.method { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 44px; margin: 18px 0 0; }
+  dl.method div { border-top: 2px solid var(--ink); padding-top: 12px; }
+  dl.method dt { font-stretch: 78%; font-weight: 760; font-size: 1.25rem; }
+  dl.method dd { margin: 6px 0 0; max-width: 52ch; }
+
+  footer { margin-top: 80px; padding: 30px 0 50px; border-top: 2px solid var(--ink); color: var(--steel); font-size: 0.95rem; }
+  footer p { margin: 0 0 6px; max-width: none; }
+
+  @media (max-width: 860px) {
+    body { font-size: 16px; }
+    .chain ol { grid-template-columns: 1fr; gap: 0; }
+    .chain ol::before { left: 6px; right: auto; top: 7px; bottom: 7px; width: 3px; height: auto; }
+    .chain li { padding: 0 0 22px 32px; }
+    .chain li.ordered::after { left: 6px; right: auto; top: 15px; bottom: 0; width: 3px; height: auto; }
+    .results, dl.method { grid-template-columns: 1fr; gap: 22px; }
+    table { font-size: 0.85rem; } th, td { padding: 8px 6px; }
+    th:first-child, td:first-child { white-space: normal; }
+    .clips { grid-template-columns: 1fr; }
+    .bars li { grid-template-columns: 1fr; gap: 2px; }
+    section { padding-top: 48px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="mast">
+  <div class="wrap">
+    <p class="course">CMP4501 Introduction to Artificial Intelligence and Expert Systems, Fall 2026. Course project, Group 11.</p>
+    <h1>Learning to replenish a serial supply chain</h1>
+    <p class="standfirst">Two reinforcement learning agents, DQN and PPO, decide every period how much each stage of a supply chain orders. Both end up more profitable than a tuned base-stock policy.</p>
+    <p class="team"><strong>Mete Güney, Efe Baskın, Yiğit Dağıdır</strong></p>
+    <ul class="actions">
+      <li><a class="primary" href="report.pdf">Read the report (PDF)</a></li>
+      <li><a href="https://github.com/yigitdagidir/cmp4501-inventory-rl">Browse the code</a></li>
+      <li><a href="https://github.com/yigitdagidir/cmp4501-inventory-rl#readme">All experiments in the README</a></li>
+    </ul>
+
+    <div class="chain" aria-label="The supply chain of the environment">
+      <ol>
+        <li class="ordered"><span class="stage">Raw material</span><span class="facts">unlimited supply</span><span class="link">order 3: price 0.5, arrives at once</span></li>
+        <li class="ordered"><span class="stage">Factory</span><span class="facts">starts with 200 units<br>ships at most 100 per period</span><span class="link">order 2: price 1.0, 4 periods</span></li>
+        <li class="ordered"><span class="stage">Distributor</span><span class="facts">starts with 100 units</span><span class="link">order 1: price 1.5, 4 periods</span></li>
+        <li><span class="stage">Retailer</span><span class="facts">starts with 100 units<br>sells at 2.0 per unit</span></li>
+        <li><span class="stage">Customers</span><span class="facts">about 20 units per period (Poisson)<br>waiting costs 0.1 per unit and period</span></li>
+      </ol>
+      <p class="chain-note">The environment is <code>GymInvMgmt/Serial-v0</code> from gym-invmgmt. Goods move left to right. <b>The three blue links are the agent's actions:</b> one order quantity per link, every period, for 30 periods. An order placed at the factory needs at least 8 periods to reach a customer, and stock left at the end is worth nothing.</p>
+    </div>
+  </div>
+</header>
+
+<main>
+<section id="videos" data-algo-view="ppo">
+  <div class="wrap">
+    <h2>Watch the agents learn</h2>
+    <p class="lead">Each video replays the same 30 periods of customer demand with the agent as it was after 5%, 35% and 100% of training.</p>
+    <div class="switch" role="group" aria-label="Choose the agent">
+      <button type="button" data-algo="ppo" aria-pressed="true">PPO</button>
+      <button type="button" data-algo="dqn" aria-pressed="false">DQN</button>
+    </div>
+    <div class="screen">
+      <video id="stages" controls muted loop playsinline preload="metadata" poster="videos/ppo_stages.jpg" aria-label="Three training stages side by side">
+        <source src="videos/ppo_stages.mp4" type="video/mp4">
+      </video>
+    </div>
+    <ul class="legend">
+      <li class="onhand"><i></i><span>stock on hand</span></li>
+      <li class="transit"><i></i><span>stock in transit to that stage</span></li>
+      <li class="backlog"><i></i><span>customer demand not served yet</span></li>
+      <li><span>the line below is the profit so far</span></li>
+    </ul>
+
+    <div class="clips">
+      <figure>
+        <video id="clip-early" controls muted playsinline preload="metadata" poster="videos/ppo_early.jpg"><source src="videos/ppo_early.mp4" type="video/mp4"></video>
+        <figcaption><strong>After 5% of training</strong><span id="cap-early">Profit 789. The untrained PPO policy orders the mean demand on every link, so it already serves every customer but buys too much.</span></figcaption>
+      </figure>
+      <figure>
+        <video id="clip-middle" controls muted playsinline preload="metadata" poster="videos/ppo_middle.jpg"><source src="videos/ppo_middle.mp4" type="video/mp4"></video>
+        <figcaption><strong>After 35% of training</strong><span id="cap-middle">Profit 919. The agent has learned to stop buying raw material in the second half.</span></figcaption>
+      </figure>
+      <figure>
+        <video id="clip-final" controls muted playsinline preload="metadata" poster="videos/ppo_final.jpg"><source src="videos/ppo_final.mp4" type="video/mp4"></video>
+        <figcaption><strong>After 100% of training</strong><span id="cap-final">Profit 942. Factory and distributor run empty just as the horizon ends.</span></figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section id="results">
+  <div class="wrap">
+    <h2>Results</h2>
+    <p class="lead">Profit per episode on 100 test episodes with the same demand for every method. The agents were trained with 5 random seeds each; the spread across seeds is small.</p>
+    <div class="results">
+      <div>
+        <ul class="bars" aria-label="Profit per episode by method">
+          <li class="ppo" title="PPO: 985.2 ± 5.3 (mean ± std over 5 seeds)"><span class="name">PPO</span><span class="track"><span class="fill" style="width:78.8%"></span><span class="val" style="left:78.8%">985 <small>± 5</small></span></span></li>
+          <li class="dqn" title="DQN with 5-step returns: 952.5 ± 3.4 (mean ± std over 5 seeds)"><span class="name">DQN (5-step returns)</span><span class="track"><span class="fill" style="width:76.2%"></span><span class="val" style="left:76.2%">953 <small>± 3</small></span></span></li>
+          <li class="base" title="Base-stock policy, levels found by grid search: 904.5"><span class="name">Base-stock, tuned</span><span class="track"><span class="fill" style="width:72.4%"></span><span class="val" style="left:72.4%">905</span></span></li>
+          <li title="Constant order of 20 units on every link: 755.0"><span class="name">Constant order</span><span class="track"><span class="fill" style="width:60.4%"></span><span class="val" style="left:60.4%">755</span></span></li>
+          <li title="Uniformly random orders between 0 and 40: 587.2"><span class="name">Random orders</span><span class="track"><span class="fill" style="width:47.0%"></span><span class="val" style="left:47.0%">587</span></span></li>
+        </ul>
+        <p class="axis-note">Bars start at zero. Agents: mean ± standard deviation over 5 seeds.</p>
+      </div>
+      <table>
+        <caption>The same test episodes, with service and purchasing</caption>
+        <thead><tr><th scope="col">Method</th><th scope="col">Profit</th><th scope="col">Fill rate</th><th scope="col">Periods with backlog</th><th scope="col">Raw material bought</th></tr></thead>
+        <tbody>
+          <tr class="ppo"><td>PPO</td><td>985.2</td><td>0.988</td><td>2.7%</td><td>205</td></tr>
+          <tr class="dqn"><td>DQN (5-step)</td><td>952.5</td><td>0.997</td><td>5.4%</td><td>265</td></tr>
+          <tr class="base"><td>Base-stock, tuned</td><td>904.5</td><td>0.993</td><td>4.7%</td><td>390</td></tr>
+          <tr class="plain"><td>Constant order</td><td>755.0</td><td>0.994</td><td>11.9%</td><td>600</td></tr>
+          <tr class="plain"><td>Random orders</td><td>587.2</td><td>0.916</td><td>51.2%</td><td>601</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <figure class="plot">
+      <a href="figures/learning_curves.png" title="Open the figure at full size"><img src="figures/learning_curves.png" alt="Learning curves: PPO rises steadily to a profit near 1000; DQN collapses between 20 and 50 thousand steps and then recovers to about 970." width="1759" height="652" loading="lazy"></a>
+      <figcaption>Profit and fill rate of the greedy policy during training, mean ± std over 5 seeds. PPO passes a profit of 900 after about 26,000 steps, DQN after about 92,000.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="findings">
+  <div class="wrap">
+    <h2>What we found</h2>
+
+    <div class="finding-row">
+      <div>
+        <h3>The agents win by knowing when to stop</h3>
+        <p>Revenue is almost the same for every good policy, because nearly all demand gets served. The difference is purchasing. Serving 30 periods takes about 200 units on top of the starting stock. PPO buys 205, DQN 265, the base-stock policy 390.</p>
+        <p>A base-stock rule keeps refilling every stage until the last period. Both agents place their last raw-material order around period 18 to 21, the latest point at which the goods can still reach a customer.</p>
+      </div>
+      <figure class="finding">
+        <a href="figures/episode_traces.png" title="Open the figure at full size"><img src="figures/episode_traces.png" alt="Stock and orders per stage for one test episode: the agents stop ordering raw material after about period 20 while the base-stock policy keeps ordering to the end." width="2013" height="1044" loading="lazy"></a>
+        <figcaption>One test episode. Top row: stock on hand at each stage. Bottom row: orders.</figcaption>
+      </figure>
+    </div>
+
+    <div class="finding-row">
+      <div>
+        <h3>Standard DQN does not learn this task</h3>
+        <p>With the usual 1-step target, DQN ends at a profit of 466, below random orders. Its value estimates drift to more than five times the return it actually achieves, and the small differences between actions get lost.</p>
+        <p>Using 5 real rewards before bootstrapping fixes it. Double DQN alone does not.</p>
+      </div>
+      <figure class="finding">
+        <a href="figures/dqn_targets.png" title="Open the figure at full size"><img src="figures/dqn_targets.png" alt="Three panels: profit, predicted value and realized return for four DQN variants. The 1-step variants predict values of 48 to 68 while achieving returns near 13 to 17." width="2012" height="635" loading="lazy"></a>
+        <figcaption>Middle: what the network predicts for the start state. Right: what the policy actually earns from it. They only agree for the 5-step variants.</figcaption>
+      </figure>
+    </div>
+
+    <div class="finding-row">
+      <div>
+        <h3>Reward weights buy service without costing profit</h3>
+        <p>Plain profit prices a waiting customer at 5% of the selling price. We split the reward into revenue, purchasing, holding and backlog and weighted them with the entropy method and AHP, which makes backlog about four times more expensive relative to revenue.</p>
+        <p>For PPO this cuts the periods with backlog from 6.5% to 2.7% at the same profit. For DQN the weighted reward is also the more reliable training signal.</p>
+      </div>
+      <figure class="finding">
+        <a href="figures/reward_design.png" title="Open the figure at full size"><img src="figures/reward_design.png" alt="Bar charts comparing the weighted reward with the plain profit reward for DQN and PPO on profit, fill rate, periods with backlog and average inventory." width="2099" height="602" loading="lazy"></a>
+        <figcaption>Solid bars: weighted reward. Light bars: plain profit. The first two panels do not start at zero.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section id="method">
+  <div class="wrap">
+    <h2>How it was done</h2>
+    <dl class="method">
+      <div><dt>DQN</dt><dd>Learns a value for each of 125 joint orders (0, 10, 20, 30 or 40 units per link) from a replay buffer, with 5-step returns and ε-greedy exploration that decays from 1.0 to 0.05.</dd></div>
+      <div><dt>PPO</dt><dd>Learns a Gaussian policy over continuous order quantities. It explores by sampling, and the width of the Gaussian shrinks on its own during training.</dd></div>
+      <div><dt>Baselines</dt><dd>Random orders, a constant order equal to the mean demand, and base-stock policies with newsvendor levels and with levels found by grid search.</dd></div>
+      <div><dt>Protocol</dt><dd>150,000 training steps per run, 5 seeds for every configuration, 60 runs in total. Evaluation on 100 fixed test episodes that no method saw during training or tuning.</dd></div>
+    </dl>
+    <p style="margin-top:28px">The equations, the hyperparameters and every design-choice experiment are in the <a href="report.pdf">report</a> and in the <a href="https://github.com/yigitdagidir/cmp4501-inventory-rl#readme">README</a>.</p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Group 11: Mete Güney, Efe Baskın, Yiğit Dağıdır. CMP4501, Bahçeşehir University, Fall 2026.</p>
+    <p><a href="report.pdf">Report (PDF)</a> &nbsp; <a href="https://github.com/yigitdagidir/cmp4501-inventory-rl">Code on GitHub</a> &nbsp; Environment: <a href="https://github.com/r2barati/gym-invmgmt">gym-invmgmt</a></p>
+  </div>
+</footer>
+
+<script>
+  // Switch all four videos and their captions between the two agents.
+  const captions = {
+    ppo: {
+      early: "Profit 789. The untrained PPO policy orders the mean demand on every link, so it already serves every customer but buys too much.",
+      middle: "Profit 919. The agent has learned to stop buying raw material in the second half.",
+      final: "Profit 942. Factory and distributor run empty just as the horizon ends."
+    },
+    dqn: {
+      early: "Profit −113. The agent orders far too little, and unserved demand piles up.",
+      middle: "Profit 789. Every customer is served, but the agent still orders more than it needs.",
+      final: "Profit 910. Orders stop in time; more stock is left at the retailer than with PPO."
+    }
+  };
+  const section = document.getElementById("videos");
+  function show(algo) {
+    section.dataset.algoView = algo;
+    document.querySelectorAll(".switch button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.algo === algo)));
+    const set = (video, name) => {
+      video.pause();
+      video.poster = "videos/" + algo + "_" + name + ".jpg";
+      video.querySelector("source").src = "videos/" + algo + "_" + name + ".mp4";
+      video.load();
+    };
+    set(document.getElementById("stages"), "stages");
+    for (const stage of ["early", "middle", "final"]) {
+      set(document.getElementById("clip-" + stage), stage);
+      document.getElementById("cap-" + stage).textContent = captions[algo][stage];
+    }
+  }
+  document.querySelectorAll(".switch button").forEach(b => b.addEventListener("click", () => show(b.dataset.algo)));
+</script>
+</body>
+</html>
