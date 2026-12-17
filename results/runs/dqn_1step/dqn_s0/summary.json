@@ -1,0 +1,15 @@
+{
+  "profit": 355.0453999999999,
+  "shaped_return": 11.08875402,
+  "disc_return": 9.7056195169546,
+  "fill_rate": 1.0,
+  "stockout_freq": 0.011333333333333332,
+  "avg_backlog": 0.07300000000000001,
+  "avg_inventory": 505.68233333333336,
+  "units_ordered_raw": 1175.0,
+  "revenue": 1202.6,
+  "procurement": 596.7139999999997,
+  "holding": 250.6216,
+  "backlog": 0.21899999999999997,
+  "train_seconds": 144.69627332687378
+}

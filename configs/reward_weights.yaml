@@ -1,0 +1,28 @@
+criteria:
+- revenue
+- procurement
+- holding
+- backlog
+entropy:
+  revenue: 0.0138
+  procurement: 0.1644
+  holding: 0.0846
+  backlog: 0.7373
+entropy_values:
+  revenue: 0.9943
+  procurement: 0.9323
+  holding: 0.9652
+  backlog: 0.6965
+ahp:
+  revenue: 0.2772
+  procurement: 0.1601
+  holding: 0.0954
+  backlog: 0.4673
+ahp_lambda_max: 4.0309
+ahp_consistency_ratio: 0.0115
+alpha: 0.5
+combined:
+  revenue: 0.1455
+  procurement: 0.1623
+  holding: 0.09
+  backlog: 0.6023

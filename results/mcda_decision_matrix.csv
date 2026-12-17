@@ -1,0 +1,12 @@
+,revenue,procurement,holding,backlog
+Random,1101.64,306.394,142.568,56.162
+Constant (q=10),720.0,153.0,120.958,296.722
+Constant (q=15),980.0,229.5,119.1,124.527
+Constant (q=20),1192.76,306.0,132.265,2.41
+Constant (q=25),1197.3,382.5,176.853,0.036
+Constant (q=30),1197.3,459.0,221.951,0.029
+Base-stock (0.6 x newsvendor),789.08,33.522,63.97,271.619
+Base-stock (0.8 x newsvendor),883.38,76.711,60.218,172.836
+Base-stock (1 x newsvendor),1031.02,127.081,62.232,62.569
+Base-stock (1.2 x newsvendor),1157.08,173.068,78.316,8.019
+Base-stock (1.5 x newsvendor),1197.3,241.208,114.843,0.029

@@ -1,0 +1,11 @@
+# AHP pairwise comparison matrix on the Saaty 1-9 scale.
+# Entry [i][j] answers: "how much more important is criterion i than criterion j?"
+# Judgments are made from the point of view of a retail category manager:
+# service (avoiding backlog) > revenue > procurement cost > holding cost.
+criteria: [revenue, procurement, holding, backlog]
+matrix:
+  - [1,     2,     3,     0.5]     # revenue
+  - [0.5,   1,     2,     0.3333]  # procurement
+  - [0.3333, 0.5,  1,     0.25]    # holding
+  - [2,     3,     4,     1]       # backlog (service)
+alpha: 0.5   # weight of the objective (entropy) part in the combination

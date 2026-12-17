@@ -1,0 +1,12 @@
+# Versions used for the results in the README (Python 3.13, Linux, CPU).
+gym-invmgmt==0.2.1
+gymnasium==1.4.0
+stable-baselines3==2.9.2
+torch==2.15.0
+numpy==2.5.5
+pandas==3.1.2
+scipy==1.18.1
+matplotlib==3.11.2
+PyYAML==6.0.5
+networkx==3.7
+pytest==9.2.0

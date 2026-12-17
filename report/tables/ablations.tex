@@ -1,0 +1,22 @@
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Group} & \textbf{Variant} & \textbf{Seeds} & \textbf{Profit} & \textbf{Fill rate} & \textbf{Periods with backlog} & \textbf{MCDA return} \\
+\midrule
+Reward & DQN, MCDA weights (ours) & 5 & 952.5 $\pm$ 3.4 & 0.997 $\pm$ 0.003 & 0.054 $\pm$ 0.054 & 28.30 $\pm$ 0.27 \\
+Reward & DQN, profit only & 5 & 898.1 $\pm$ 38.3 & 0.999 $\pm$ 0.001 & 0.080 $\pm$ 0.067 & 26.55 $\pm$ 1.30 \\
+Reward & PPO, MCDA weights (ours) & 5 & 985.2 $\pm$ 5.3 & 0.988 $\pm$ 0.004 & 0.027 $\pm$ 0.006 & 29.26 $\pm$ 0.15 \\
+Reward & PPO, profit only & 5 & 987.5 $\pm$ 8.6 & 0.984 $\pm$ 0.012 & 0.065 $\pm$ 0.019 & 29.14 $\pm$ 0.29 \\
+DQN target & DQN, 1-step & 5 & 466.0 $\pm$ 157.3 & 1.000 $\pm$ 0.000 & 0.085 $\pm$ 0.159 & 14.01 $\pm$ 4.57 \\
+DQN target & Double DQN, 1-step & 5 & 663.7 $\pm$ 101.3 & 0.999 $\pm$ 0.001 & 0.197 $\pm$ 0.129 & 18.90 $\pm$ 2.51 \\
+DQN target & DQN, 5-step (ours) & 5 & 952.5 $\pm$ 3.4 & 0.997 $\pm$ 0.003 & 0.054 $\pm$ 0.054 & 28.30 $\pm$ 0.27 \\
+DQN target & Double DQN, 5-step & 5 & 948.5 $\pm$ 22.1 & 0.990 $\pm$ 0.013 & 0.103 $\pm$ 0.044 & 27.89 $\pm$ 0.85 \\
+Exploration & DQN, $\varepsilon$ decay over 5\% & 5 & 967.6 $\pm$ 19.5 & 0.984 $\pm$ 0.013 & 0.127 $\pm$ 0.118 & 28.24 $\pm$ 0.98 \\
+Exploration & DQN, $\varepsilon$ decay over 30\% (ours) & 5 & 952.5 $\pm$ 3.4 & 0.997 $\pm$ 0.003 & 0.054 $\pm$ 0.054 & 28.30 $\pm$ 0.27 \\
+Exploration & DQN, $\varepsilon$ decay over 70\% & 5 & 927.0 $\pm$ 35.4 & 0.997 $\pm$ 0.006 & 0.023 $\pm$ 0.016 & 27.65 $\pm$ 1.03 \\
+Exploration & PPO, initial std 20, no entropy bonus (ours) & 5 & 985.2 $\pm$ 5.3 & 0.988 $\pm$ 0.004 & 0.027 $\pm$ 0.006 & 29.26 $\pm$ 0.15 \\
+Exploration & PPO, entropy bonus 0.01 & 5 & 980.8 $\pm$ 6.2 & 0.983 $\pm$ 0.006 & 0.031 $\pm$ 0.007 & 29.12 $\pm$ 0.20 \\
+Exploration & PPO, initial std 4.5 & 5 & 990.9 $\pm$ 2.4 & 0.991 $\pm$ 0.003 & 0.038 $\pm$ 0.012 & 29.38 $\pm$ 0.04 \\
+Action grid & DQN, 3 levels (27 actions) & 5 & 928.7 $\pm$ 22.3 & 0.997 $\pm$ 0.004 & 0.050 $\pm$ 0.035 & 27.50 $\pm$ 0.68 \\
+Action grid & DQN, 5 levels (125 actions, ours) & 5 & 952.5 $\pm$ 3.4 & 0.997 $\pm$ 0.003 & 0.054 $\pm$ 0.054 & 28.30 $\pm$ 0.27 \\
+\bottomrule
+\end{tabular}

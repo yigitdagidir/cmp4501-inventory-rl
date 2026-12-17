@@ -1,0 +1,11 @@
+# Python >= 3.10. The exact versions used for the reported results are in requirements-lock.txt.
+gym-invmgmt==0.2.1
+gymnasium>=1.0
+stable-baselines3>=2.7      # 2.7 added n-step returns for DQN
+torch>=2.3
+numpy
+pandas
+scipy
+matplotlib
+pyyaml
+pytest

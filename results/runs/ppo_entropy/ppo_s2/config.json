@@ -1,0 +1,18 @@
+{
+  "algo": "ppo",
+  "seed": 2,
+  "steps": 150000,
+  "reward": "mcda",
+  "exp": "ppo_entropy",
+  "gamma": 0.99,
+  "lr": null,
+  "horizon_mode": "terminal",
+  "n_step": 5,
+  "target_update": 2000,
+  "levels": 5,
+  "eps_fraction": 0.3,
+  "eps_final": 0.05,
+  "ent_coef": 0.01,
+  "log_std_init": 0.0,
+  "snapshots": false
+}
